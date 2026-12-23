@@ -3,11 +3,12 @@ import { useSortable } from '@dnd-kit/sortable'
 import { AppButton } from '../../components'
 import {
   blockDefinitions,
-  hasBlockError,
+  getBlockError,
   renderBlock,
 } from '../../customPages/blocks'
 import { useGridStyles } from '../../customPages/gridStyle'
 import type { Block } from '../../customPages/types'
+import { useFieldContext } from '../../customPages/useFieldContext'
 import type { DragData } from './dnd'
 import { useStyles } from './style'
 
@@ -27,6 +28,7 @@ export function EditorBlock({
   const { styles, cx } = useStyles()
   const { styles: grid } = useGridStyles()
   const { label } = blockDefinitions[block.type]
+  const context = useFieldContext()
   const {
     setNodeRef,
     setActivatorNodeRef,
@@ -49,7 +51,7 @@ export function EditorBlock({
       className={cx(
         grid[block.width],
         styles.block,
-        hasBlockError(block) && styles.invalid,
+        getBlockError(block, context) !== null && styles.invalid,
         selected && styles.selected,
         isDragging && styles.dragging,
         isOver &&

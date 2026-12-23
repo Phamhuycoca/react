@@ -12,13 +12,19 @@ import { NotFoundPage } from '../NotFound'
 export function CustomPageView() {
   const { slug } = useParams()
   const { pages } = usePages()
-  const { can } = useAuth()
+  const { user, can } = useAuth()
   const canView = useCanViewPage()
   const navigate = useNavigate()
   const { styles } = useGridStyles()
 
   const page = pages.find((item) => item.slug === slug)
-  if (!page) return <NotFoundPage />
+  if (!page) {
+    return user ? (
+      <NotFoundPage />
+    ) : (
+      <NotFoundPage home={{ path: '/store', label: 'Về trang chủ' }} />
+    )
+  }
   if (!canView(page)) return <ForbiddenPage />
 
   return (

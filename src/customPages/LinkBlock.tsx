@@ -1,14 +1,15 @@
 import { useHref, useLinkClickHandler } from 'react-router'
 import { AppButton } from '../components'
-import { isInternalUrl, isSafeUrl } from './url'
+import type { BlockProps } from './fields'
+import { resolveLink } from './links'
+import { usePages } from './pagesContext'
+import { isInternalUrl } from './url'
 
-interface LinkBlockProps {
-  label: string
-  url: string
-}
-
-export function LinkBlock({ label, url }: LinkBlockProps) {
-  if (!isSafeUrl(url)) return <AppButton disabled>{label}</AppButton>
+export function LinkBlock({ props }: { props: BlockProps }) {
+  const { pages } = usePages()
+  const { label } = props
+  const url = resolveLink(props, pages)
+  if (url === null) return <AppButton disabled>{label}</AppButton>
   if (isInternalUrl(url)) return <InternalLink label={label} url={url} />
   return (
     <AppButton type="primary" href={url} target="_blank" rel="noopener noreferrer">
@@ -17,7 +18,7 @@ export function LinkBlock({ label, url }: LinkBlockProps) {
   )
 }
 
-function InternalLink({ label, url }: LinkBlockProps) {
+function InternalLink({ label, url }: { label: string; url: string }) {
   const href = useHref(url)
   const onClick = useLinkClickHandler<HTMLAnchorElement>(url)
   return (

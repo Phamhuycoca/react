@@ -4,7 +4,14 @@ import { Link, useNavigate } from 'react-router'
 import type { Role } from '../../auth'
 import { AppButton, AppCard, AppTable, AppTag } from '../../components'
 import { pagePath, usePages, type CustomPage } from '../../customPages'
+import { pagesLinkingTo } from '../../customPages/usage'
 import { roleMeta } from '../Members/data'
+
+function describeLinks(linking: CustomPage[]): string | undefined {
+  if (linking.length === 0) return undefined
+  const titles = linking.map(({ title }) => title).join(', ')
+  return `Liên kết ở các trang sau sẽ ngừng hoạt động: ${titles}.`
+}
 
 export function PageListPage() {
   const { pages, deletePage } = usePages()
@@ -29,15 +36,18 @@ export function PageListPage() {
     {
       title: 'Ai xem được',
       dataIndex: 'roles',
-      render: (roles: Role[]) => (
-        <Flex gap="small">
-          {(['admin', ...roles] as Role[]).map((role) => (
-            <AppTag key={role} color={roleMeta[role].color}>
-              {roleMeta[role].label}
-            </AppTag>
-          ))}
-        </Flex>
-      ),
+      render: (roles: Role[], { visibility }) =>
+        visibility === 'public' ? (
+          <AppTag color="gold">Mọi người</AppTag>
+        ) : (
+          <Flex gap="small">
+            {(['admin', ...roles] as Role[]).map((role) => (
+              <AppTag key={role} color={roleMeta[role].color}>
+                {roleMeta[role].label}
+              </AppTag>
+            ))}
+          </Flex>
+        ),
     },
     {
       title: 'Thao tác',
@@ -54,6 +64,7 @@ export function PageListPage() {
           />
           <Popconfirm
             title={`Xóa trang ${page.title}?`}
+            description={describeLinks(pagesLinkingTo(pages, page.id))}
             okText="Xóa"
             okButtonProps={{ danger: true }}
             onConfirm={() => remove(page.id)}

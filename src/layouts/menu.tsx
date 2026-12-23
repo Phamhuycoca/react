@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 import {
+  ApiOutlined,
   AppstoreOutlined,
   DashboardOutlined,
   LayoutOutlined,
+  ShopOutlined,
   TeamOutlined,
 } from '@ant-design/icons'
 import type { Permission } from '../auth'
@@ -33,6 +35,18 @@ export const menuEntries: MenuEntry[] = [
     path: '/pages',
     label: 'Quản lý trang',
     icon: <LayoutOutlined />,
+    permission: 'pages.manage',
+  },
+  {
+    path: '/data-sources',
+    label: 'Nguồn dữ liệu',
+    icon: <ApiOutlined />,
+    permission: 'pages.manage',
+  },
+  {
+    path: '/store-settings',
+    label: 'Cài đặt cửa hàng',
+    icon: <ShopOutlined />,
     permission: 'pages.manage',
   },
 ]

@@ -1,17 +1,10 @@
-import { Form } from 'antd'
-import {
-  AppCard,
-  AppForm,
-  AppInput,
-  AppSelect,
-  AppTextArea,
-} from '../../components'
-import {
-  blockDefinitions,
-  getFieldError,
-  type BlockField,
-} from '../../customPages/blocks'
-import type { Block, BlockWidth } from '../../customPages/types'
+import { Alert, Form } from 'antd'
+import { AppCard, AppForm, AppSelect } from '../../components'
+import { blockDefinitions, withDefaults } from '../../customPages/blocks'
+import type { Block, BlockWidth, CustomPage } from '../../customPages/types'
+import { getBlockWarnings } from '../../customPages/usage'
+import { useFieldContext } from '../../customPages/useFieldContext'
+import { SettingsForm } from '../../formily/SettingsForm'
 
 const widthOptions: { value: BlockWidth; label: string }[] = [
   { value: 'third', label: '1/3 hàng' },
@@ -22,39 +15,32 @@ const widthOptions: { value: BlockWidth; label: string }[] = [
 
 interface BlockPanelProps {
   block: Block
+  /** Trang đang soạn. */
+  page: CustomPage
   onChange: (block: Block) => void
 }
 
-export function BlockPanel({ block, onChange }: BlockPanelProps) {
+export function BlockPanel({ block, page, onChange }: BlockPanelProps) {
   const { label, fields } = blockDefinitions[block.type]
+  const context = useFieldContext()
   return (
     <AppCard title={`Khối: ${label}`}>
       <AppForm>
-        {fields.map((field) => {
-          const value = block.props[field.name] ?? ''
-          const error = getFieldError(field, value)
-          return (
-            <Form.Item
-              key={field.name}
-              label={field.label}
-              htmlFor={`block-${field.name}`}
-              required={field.required}
-              validateStatus={error ? 'error' : undefined}
-              help={error}
-            >
-              <FieldInput
-                field={field}
-                value={value}
-                onChange={(next) =>
-                  onChange({
-                    ...block,
-                    props: { ...block.props, [field.name]: next },
-                  })
-                }
-              />
-            </Form.Item>
-          )
-        })}
+        <SettingsForm
+          fields={fields}
+          values={withDefaults(block)}
+          context={context}
+          onChange={(props) => onChange({ ...block, props })}
+        />
+        {getBlockWarnings(block, page, context).map((warning) => (
+          <Alert
+            key={warning}
+            type="warning"
+            showIcon
+            title={warning}
+            style={{ marginBottom: 16 }}
+          />
+        ))}
         <Form.Item label="Độ rộng" htmlFor="block-width">
           <AppSelect<BlockWidth>
             id="block-width"
@@ -65,42 +51,5 @@ export function BlockPanel({ block, onChange }: BlockPanelProps) {
         </Form.Item>
       </AppForm>
     </AppCard>
-  )
-}
-
-interface FieldInputProps {
-  field: BlockField
-  value: string
-  onChange: (value: string) => void
-}
-
-function FieldInput({ field, value, onChange }: FieldInputProps) {
-  const id = `block-${field.name}`
-  if (field.kind === 'select') {
-    return (
-      <AppSelect<string>
-        id={id}
-        options={field.options}
-        value={value}
-        onChange={onChange}
-      />
-    )
-  }
-  if (field.kind === 'textarea') {
-    return (
-      <AppTextArea
-        id={id}
-        rows={5}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    )
-  }
-  return (
-    <AppInput
-      id={id}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-    />
   )
 }

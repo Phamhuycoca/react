@@ -1,7 +1,9 @@
-import { isRole } from '../auth'
+import { isRole } from '../auth/permissions'
+import { isRecord } from '../storage/isRecord'
 import {
   blockTypes,
   blockWidths,
+  visibilities,
   type Block,
   type CustomPage,
 } from './types'
@@ -11,10 +13,6 @@ import {
  * bằng lời gọi API.
  */
 export const PAGES_KEY = 'app.pages'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function parseBlock(value: unknown): Block | null {
   if (!isRecord(value) || typeof value.id !== 'string') return null
@@ -46,6 +44,8 @@ function parsePage(value: unknown): CustomPage | null {
     id: value.id,
     title: value.title,
     slug: value.slug,
+    // Trang lưu trước khi có trường này không được tự thành công khai.
+    visibility: visibilities.find((item) => item === value.visibility) ?? 'roles',
     roles: Array.isArray(value.roles) ? value.roles.filter(isRole) : [],
     blocks: Array.isArray(value.blocks)
       ? value.blocks.map(parseBlock).filter((block) => block !== null)
@@ -53,12 +53,20 @@ function parsePage(value: unknown): CustomPage | null {
   }
 }
 
-export function loadPages(): CustomPage[] {
+export function parsePages(text: string | null): CustomPage[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(PAGES_KEY) ?? '[]')
+    const value: unknown = JSON.parse(text ?? '[]')
     return Array.isArray(value)
       ? value.map(parsePage).filter((page) => page !== null)
       : []
+  } catch {
+    return []
+  }
+}
+
+export function loadPages(): CustomPage[] {
+  try {
+    return parsePages(localStorage.getItem(PAGES_KEY))
   } catch {
     return []
   }

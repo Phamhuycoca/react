@@ -1,9 +1,11 @@
 import { Spin } from 'antd'
 import { createBrowserRouter } from 'react-router'
-import { AdminLayout } from '../layouts/AdminLayout'
+import { StoreLayout } from '../layouts/StoreLayout'
 import { LoginPage } from '../pages/Login'
 import { NotFoundPage } from '../pages/NotFound'
-import { GuestOnly, RequireAuth, RequirePermission } from './guards'
+import { StoreHomePage } from '../pages/StoreHome'
+import { AppFrame } from './AppFrame'
+import { GuestOnly, RequirePermission } from './guards'
 
 const loadPageEditor = async () => ({
   Component: (await import('../pages/PageEditor')).PageEditorPage,
@@ -19,65 +21,83 @@ export const router = createBrowserRouter([
         children: [{ path: 'login', element: <LoginPage /> }],
       },
       {
-        element: <RequireAuth />,
+        element: <StoreLayout />,
+        children: [{ path: 'store', element: <StoreHomePage /> }],
+      },
+      {
+        element: <AppFrame />,
         children: [
           {
-            element: <AdminLayout />,
+            index: true,
+            lazy: async () => ({
+              Component: (await import('../pages/Dashboard')).DashboardPage,
+            }),
+          },
+          {
+            element: <RequirePermission permission="members.view" />,
+            children: [
+              {
+                path: 'members',
+                lazy: async () => ({
+                  Component: (await import('../pages/Members')).MembersPage,
+                }),
+              },
+            ],
+          },
+          {
+            element: <RequirePermission permission="components.view" />,
+            children: [
+              {
+                path: 'components',
+                lazy: async () => ({
+                  Component: (await import('../pages/Components'))
+                    .ComponentsPage,
+                }),
+              },
+            ],
+          },
+          {
+            path: 'p/:slug',
+            lazy: async () => ({
+              Component: (await import('../pages/CustomPage'))
+                .CustomPageView,
+            }),
+          },
+          {
+            path: 'pages',
+            element: <RequirePermission permission="pages.manage" />,
             children: [
               {
                 index: true,
                 lazy: async () => ({
-                  Component: (await import('../pages/Dashboard')).DashboardPage,
+                  Component: (await import('../pages/PageList'))
+                    .PageListPage,
                 }),
               },
-              {
-                element: <RequirePermission permission="members.view" />,
-                children: [
-                  {
-                    path: 'members',
-                    lazy: async () => ({
-                      Component: (await import('../pages/Members')).MembersPage,
-                    }),
-                  },
-                ],
-              },
-              {
-                element: <RequirePermission permission="components.view" />,
-                children: [
-                  {
-                    path: 'components',
-                    lazy: async () => ({
-                      Component: (await import('../pages/Components'))
-                        .ComponentsPage,
-                    }),
-                  },
-                ],
-              },
-              {
-                path: 'p/:slug',
-                lazy: async () => ({
-                  Component: (await import('../pages/CustomPage'))
-                    .CustomPageView,
-                }),
-              },
-              {
-                path: 'pages',
-                element: <RequirePermission permission="pages.manage" />,
-                children: [
-                  {
-                    index: true,
-                    lazy: async () => ({
-                      Component: (await import('../pages/PageList'))
-                        .PageListPage,
-                    }),
-                  },
-                  { path: 'new', lazy: loadPageEditor },
-                  { path: ':id/edit', lazy: loadPageEditor },
-                ],
-              },
-              { path: '*', element: <NotFoundPage /> },
+              { path: 'new', lazy: loadPageEditor },
+              { path: ':id/edit', lazy: loadPageEditor },
             ],
           },
+          {
+            element: <RequirePermission permission="pages.manage" />,
+            children: [
+              {
+                path: 'data-sources',
+                lazy: async () => ({
+                  Component: (await import('../pages/DataSources'))
+                    .DataSourcesPage,
+                }),
+              },
+              {
+                path: 'store-settings',
+                lazy: async () => ({
+                  Component: (await import('../pages/StoreSettings'))
+                    .StoreSettingsPage,
+                }),
+              },
+            ],
+          },
+          { path: '*', element: <NotFoundPage /> },
         ],
       },
     ],

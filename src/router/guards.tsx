@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useState, type PropsWithChildren } from 'react'
 import { Navigate, Outlet, useLocation, type Location } from 'react-router'
 import { useAuth, type Permission } from '../auth'
 import { ForbiddenPage } from '../pages/Forbidden'
 
 /** Chưa đăng nhập thì chuyển sang /login và nhớ trang đang muốn vào. */
-export function RequireAuth() {
+export function RequireAuth({ children }: PropsWithChildren) {
   const { user } = useAuth()
   const location = useLocation()
   // Vừa đăng xuất thì không nhớ trang cũ: người đăng nhập sau có thể khác quyền.
@@ -13,7 +13,7 @@ export function RequireAuth() {
     const state = wasSignedIn ? null : { from: location }
     return <Navigate to="/login" replace state={state} />
   }
-  return <Outlet />
+  return children
 }
 
 /** Thiếu quyền thì hiện trang 403 thay cho nội dung. */

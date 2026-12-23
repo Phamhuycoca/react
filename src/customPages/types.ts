@@ -7,11 +7,17 @@ export const blockTypes = [
   'alert',
   'link',
   'members',
+  'banner',
+  'products',
+  'product',
 ] as const
 export type BlockType = (typeof blockTypes)[number]
 
 export const blockWidths = ['third', 'half', 'twoThirds', 'full'] as const
 export type BlockWidth = (typeof blockWidths)[number]
+
+export const visibilities = ['public', 'roles'] as const
+export type Visibility = (typeof visibilities)[number]
 
 export interface Block {
   id: string
@@ -25,7 +31,12 @@ export interface CustomPage {
   id: string
   title: string
   slug: string
-  /** Vai trò được xem. Người có quyền `pages.manage` luôn xem được. */
+  /** `public`: ai cũng xem được, không cần đăng nhập. */
+  visibility: Visibility
+  /**
+   * Vai trò được xem khi `visibility` là `roles`. Người có quyền
+   * `pages.manage` luôn xem được.
+   */
   roles: Role[]
   blocks: Block[]
 }

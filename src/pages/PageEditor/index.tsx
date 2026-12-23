@@ -14,13 +14,15 @@ import { App } from 'antd'
 import { useNavigate, useParams } from 'react-router'
 import { AppButton, AppCard, AppModal } from '../../components'
 import { pagePath, usePages, type CustomPage } from '../../customPages'
-import { createBlock, hasBlockError } from '../../customPages/blocks'
+import { createBlock, getBlockError } from '../../customPages/blocks'
+import { PreviewContext } from '../../customPages/preview'
 import {
   blockTypes,
   createId,
   type Block,
   type BlockType,
 } from '../../customPages/types'
+import { useFieldContext } from '../../customPages/useFieldContext'
 import { NotFoundPage } from '../NotFound'
 import { BlockPanel } from './BlockPanel'
 import { Canvas } from './Canvas'
@@ -51,7 +53,7 @@ function PageLoader({ id }: { id?: string }) {
   // Chỉ đọc một lần, để tab khác sửa trang không làm mất bản đang soạn.
   const [initial] = useState<CustomPage | undefined>(() =>
     id === undefined
-      ? { id: createId(), title: '', slug: '', roles: [], blocks: [] }
+      ? { id: createId(), title: '', slug: '', visibility: 'roles', roles: [], blocks: [] }
       : pages.find((page) => page.id === id),
   )
   return initial ? <Editor initial={initial} /> : <NotFoundPage />
@@ -63,6 +65,7 @@ const keepInPlace = () => null
 function Editor({ initial }: { initial: CustomPage }) {
   const { styles } = useStyles()
   const { pages, savePage } = usePages()
+  const context = useFieldContext()
   const { message } = App.useApp()
   const navigate = useNavigate()
 
@@ -114,7 +117,9 @@ function Editor({ initial }: { initial: CustomPage }) {
       message.error('Hãy kiểm tra lại thông tin trang.')
       return
     }
-    const invalid = page.blocks.find(hasBlockError)
+    const invalid = page.blocks.find(
+      (block) => getBlockError(block, context) !== null,
+    )
     if (invalid) {
       setSelectedId(invalid.id)
       message.error('Có khối chưa nhập đúng.')
@@ -169,19 +174,21 @@ function Editor({ initial }: { initial: CustomPage }) {
 
           <Canvas disabled={drag?.byKeyboard ?? false}>
             <SortableContext items={page.blocks} strategy={keepInPlace}>
-              {page.blocks.map((block) => (
-                <EditorBlock
-                  key={block.id}
-                  block={block}
-                  selected={block.id === selectedId}
-                  onSelect={() => setSelectedId(block.id)}
-                  onDelete={() =>
-                    setBlocks((blocks) =>
-                      blocks.filter(({ id }) => id !== block.id),
-                    )
-                  }
-                />
-              ))}
+              <PreviewContext value={true}>
+                {page.blocks.map((block) => (
+                  <EditorBlock
+                    key={block.id}
+                    block={block}
+                    selected={block.id === selectedId}
+                    onSelect={() => setSelectedId(block.id)}
+                    onDelete={() =>
+                      setBlocks((blocks) =>
+                        blocks.filter(({ id }) => id !== block.id),
+                      )
+                    }
+                  />
+                ))}
+              </PreviewContext>
             </SortableContext>
             {page.blocks.length === 0 && (
               <div style={{ gridColumn: '1 / -1' }}>
@@ -194,6 +201,7 @@ function Editor({ initial }: { initial: CustomPage }) {
             <BlockPanel
               key={selected.id}
               block={selected}
+              page={page}
               onChange={(next) =>
                 setBlocks((blocks) =>
                   blocks.map((block) => (block.id === next.id ? next : block)),

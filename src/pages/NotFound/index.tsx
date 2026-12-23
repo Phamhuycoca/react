@@ -2,7 +2,14 @@ import { Result } from 'antd'
 import { useNavigate } from 'react-router'
 import { AppButton } from '../../components'
 
-export function NotFoundPage() {
+interface NotFoundPageProps {
+  /** Nơi nút quay lại dẫn tới. */
+  home?: { path: string; label: string }
+}
+
+export function NotFoundPage({
+  home = { path: '/', label: 'Về trang tổng quan' },
+}: NotFoundPageProps) {
   const navigate = useNavigate()
   return (
     <Result
@@ -10,8 +17,8 @@ export function NotFoundPage() {
       title="404"
       subTitle="Trang này không tồn tại."
       extra={
-        <AppButton type="primary" onClick={() => navigate('/')}>
-          Về trang tổng quan
+        <AppButton type="primary" onClick={() => navigate(home.path)}>
+          {home.label}
         </AppButton>
       }
     />

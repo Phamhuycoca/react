@@ -20,5 +20,7 @@ export function usePages(): PagesContextValue {
 export function useCanViewPage(): (page: CustomPage) => boolean {
   const { user, can } = useAuth()
   return (page) =>
-    user !== null && (can('pages.manage') || page.roles.includes(user.role))
+    page.visibility === 'public' ||
+    (user !== null &&
+      (can('pages.manage') || page.roles.includes(user.role)))
 }

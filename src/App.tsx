@@ -4,7 +4,9 @@ import { ThemeProvider } from 'antd-style'
 import { RouterProvider } from 'react-router/dom'
 import { AuthProvider } from './auth'
 import { PagesProvider } from './customPages'
+import { SourcesProvider } from './dataSources'
 import { router } from './router'
+import { StoreProvider } from './store'
 import { getThemeConfig, GlobalStyle } from './theme'
 
 export default function App() {
@@ -14,9 +16,13 @@ export default function App() {
         <GlobalStyle />
         <AntdApp>
           <AuthProvider>
-            <PagesProvider>
-              <RouterProvider router={router} />
-            </PagesProvider>
+            <SourcesProvider>
+              <PagesProvider>
+                <StoreProvider>
+                  <RouterProvider router={router} />
+                </StoreProvider>
+              </PagesProvider>
+            </SourcesProvider>
           </AuthProvider>
         </AntdApp>
       </ThemeProvider>
